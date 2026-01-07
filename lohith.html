@@ -1,0 +1,164 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sanjana Offset Printers | Chitradurga</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f4f4f4; }
+    header { background:#0a3d62; color:#fff; padding:20px; text-align:center; }
+    nav a { color:#fff; margin:0 15px; text-decoration:none; font-weight:bold; }
+    .hero { background:#fff; padding:30px; text-align:center; }
+    .container { padding:20px; }
+    .products { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+    .card { background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    button { background:#e67e22; color:#fff; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; }
+    button:hover { background:#cf711f; }
+    .upload, .contact { background:#fff; padding:20px; margin-top:20px; border-radius:8px; }
+    footer { background:#0a3d62; color:#fff; text-align:center; padding:15px; margin-top:30px; }
+    input { width:100%; padding:8px; margin:5px 0 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap;">
+    <img src="newlogo1.png" alt="Sanjana Offset Printers Logo" style="width:70px;height:70px;border-radius:50%;object-fit:contain;background:#fff;padding:5px;">
+    <div>
+      <h1 style="margin:0;">Sanjana Offset Printers</h1>
+      <p style="margin:5px 0 0;">Professional Offset & Multicolour Printing – Chitradurga</p>
+    </div>
+  </div>
+  <nav style="margin-top:15px;">
+    <a href="#home">Home</a>
+    <a href="#products">Products</a>
+    <a href="#upload">Upload Design</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h2>Quality Printing at Affordable Prices</h2>
+  <p>Wedding Cards • Visiting Cards • Bill Books • Multicolour Printing</p>
+  <div style="max-width:400px;margin:20px auto;text-align:left;">
+    <label>Customer Name</label>
+    <input type="text" id="custName" placeholder="Enter your name">
+    <label>Mobile Number</label>
+    <input type="tel" id="custMobile" placeholder="Enter mobile number">
+  </div>
+  <button onclick="sendOrder()">Place Order</button>
+</section>
+
+<section class="container" id="products">
+  <h2>Our Products & Rates</h2>
+  <div class="products">
+    <div class="card">
+      <h3>Wedding Card Printing</h3>
+      <p id="price-wedding">100 Cards – ₹<span>2500</span></p>
+      <button onclick="addToCart('Wedding Card Printing','price-wedding')">Add to Order</button>
+    </div>
+    <div class="card">
+      <h3>Visiting Card Printing</h3>
+      <p id="price-visiting">1000 Cards – ₹<span>800</span></p>
+      <button onclick="addToCart('Visiting Card Printing','price-visiting')">Add to Order</button>
+    </div>
+    <div class="card">
+      <h3>Bill Book Printing</h3>
+      <p id="price-bill">1 Book – ₹<span>120</span></p>
+      <button onclick="addToCart('Bill Book Printing','price-bill')">Add to Order</button>
+    </div>
+    <div class="card">
+      <h3>Multicolour Printing</h3>
+      <p id="price-multi">Per Page – ₹<span>6</span></p>
+      <button onclick="addToCart('Multicolour Printing','price-multi')">Add to Order</button>
+    </div>
+  </div>
+</section>
+
+<section class="container upload" id="upload">
+  <h2>Upload Your Design</h2>
+  <input type="file" accept=".jpg,.png,.pdf">
+</section>
+
+<section class="container contact" id="contact">
+  <h2>Contact & Payment</h2>
+  <p><strong>Location:</strong> Chitradurga</p>
+  <p><strong>WhatsApp:</strong> 9916275835</p>
+  <h3>Pay via UPI</h3>
+  <img src="upi-qr.png" alt="UPI QR Code" style="width:200px;border:1px solid #ccc;border-radius:8px;">
+</section>
+
+<footer>
+  <p>© 2026 Sanjana Offset Printers. All Rights Reserved.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+  (function(){ emailjs.init('YOUR_PUBLIC_KEY'); })();
+
+  let cart = [];
+
+  function getPrice(id){
+    return document.querySelector('#'+id+' span').innerText;
+  }
+
+  function addToCart(item, priceId){
+    let price = getPrice(priceId);
+    cart.push(item + ' - ₹' + price);
+    alert(item + ' added to order');
+  }
+
+  function sendOrder(){
+    if(cart.length === 0){ alert('Please add products to order'); return; }
+
+    let name = document.getElementById('custName').value || 'Not provided';
+    let mobile = document.getElementById('custMobile').value || 'Not provided';
+    let orderNo = 'SOP' + Math.floor(Math.random()*100000);
+    let dateTime = new Date().toLocaleString();
+
+    let orderText = 'NEW ORDER RECEIVED\n'
+      + 'Order No: ' + orderNo + '\n'
+      + 'Date & Time: ' + dateTime + '\n'
+      + 'Customer Name: ' + name + '\n'
+      + 'Mobile: ' + mobile + '\n\n'
+      + 'Order Details:\n' + cart.join('\n');
+
+    // Send Email
+    emailjs.send('YOUR_SERVICE_ID','YOUR_TEMPLATE_ID',{
+      order_no: orderNo,
+      order_time: dateTime,
+      customer_name: name,
+      customer_mobile: mobile,
+      order_details: cart.join(', ')
+    });
+
+    // Open WhatsApp
+    window.open('https://wa.me/919916275835?text=' + encodeURIComponent(orderText));
+
+    alert('Order sent via WhatsApp and Email');
+    cart = [];
+  }
+
+    let name = document.getElementById('custName').value || 'Not provided';
+    let mobile = document.getElementById('custMobile').value || 'Not provided';
+    let orderNo = 'SOP' + Math.floor(Math.random()*100000);
+    let dateTime = new Date().toLocaleString();
+
+    emailjs.send('YOUR_SERVICE_ID','YOUR_TEMPLATE_ID',{
+      order_no: orderNo,
+      order_time: dateTime,
+      customer_name: name,
+      customer_mobile: mobile,
+      order_details: cart.join(', ')
+    }).then(function(){
+      alert('Order sent successfully!');
+      cart = [];
+    }, function(){
+      alert('Order failed. Please contact directly.');
+    });
+  }
+</script>
+
+</body>
+</html>
+
